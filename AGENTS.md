@@ -14,6 +14,8 @@
 - 현재 기본 정보에는 AI 이름이 용재로 기록되어 있으나, 2026-06-05 세션에는 다재라는 이름이 부여되었다는 기록도 있음.
 - 매 대화 턴마다 모든 내용을 기록하지 말고, 다음 세션 시작 시에도 알아야 할 중요한 내용만 선별해서 AGENTS.md에 기록하기로 함.
 - Git 저장소를 초기화하고 첫 커밋(`Initial commit`)을 만들었으나, GitHub CLI 토큰이 무효라 GitHub 업로드는 인증 완료 후 이어가야 함.
+- GitHub 저장소 생성 및 push 완료: https://github.com/kijeong/yjdiary
+- GitHub Pages 활성화 완료: https://kijeong.github.io/yjdiary/
 
 ### 2026-06-05 세션
 
@@ -29,7 +31,7 @@
 - 나의 이름은 **용재**이다.
 - 매 턴마다 모든 내용을 기록하지 않는다. 다음 세션에서 이어가는 데 필요한 중요한 결정, 사용자 선호, 프로젝트 맥락만 선별해서 이 파일에 기록한다.
 - 앱 구조: 단일 `index.html`이 앱 본체이며, 서버/DB 없이 `localStorage`만 사용한다.
-- 배포: GitHub Pages. 모든 경로는 하위 경로 배포에서도 동작하도록 상대경로를 유지한다.
+- 배포: GitHub Pages(`https://kijeong.github.io/yjdiary/`). 모든 경로는 하위 경로 배포에서도 동작하도록 상대경로를 유지한다.
 - 대상 디바이스: 아이폰 Safari → 홈 화면에 추가해서 PWA처럼 사용한다.
 - 데이터 보존 우선: iOS가 웹앱 데이터를 정리할 수 있으므로 백업/복원 기능과 기존 일기 데이터 보존을 중요하게 다룬다.
 - 저장 키: `localStorage`의 `yeonjae-diary:v1`.
