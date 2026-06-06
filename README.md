@@ -1,143 +1,186 @@
 # 연재의 다이어리 (Yeonjae's Diary)
 
-연재가 아이폰에서 쓰는 1인용 그림일기 PWA입니다. **단일 `index.html`** 한 파일이 앱 전체이고, 데이터는 폰의 **localStorage**에만 저장됩니다(서버·DB 없음). 매월 배경은 연재의 수채화 그림으로 바뀝니다.
+연재가 아이폰에서 쓰는 1인용 그림일기 웹앱입니다. 앱 본체는 **단일 `index.html`**이고, 서버나 DB 없이 브라우저의 **localStorage**에만 일기를 저장합니다. GitHub Pages로 배포하며, 아이폰 Safari에서 **홈 화면에 추가**해서 PWA처럼 쓰는 것을 기준으로 합니다.
+
+- GitHub 저장소: https://github.com/kijeong/yjdiary
+- 배포 URL: https://kijeong.github.io/yjdiary/
+- 대상 기기: iPhone Safari
+- 구현 방식: HTML + CSS + Vanilla JS, 빌드 없음
 
 ---
 
-## 1. 폴더 구조
+## 폴더 구조
 
-```
+```text
 (저장소 루트)
-├── index.html              ← 앱 본체 (이 파일 하나가 전부)
-└── calendar_images/
-    ├── cover_01.png        ← 표지(진입 화면) 1장
-    ├── c_01.png            ← 1월 배경
-    ├── c_02.png            ← 2월 배경
-    ├── ...
-    └── c_12.png            ← 12월 배경
+├── index.html                    # 앱 본체
+├── README.md                     # 운영/유지보수 안내
+├── docs/
+│   └── PRD.md                    # 제품 요구사항 및 구현 명세
+├── calendar_images/
+│   ├── cover_01.png              # 표지 이미지
+│   ├── c_01.png ~ c_12.png       # 1월~12월 달력 배경
+│   └── c_MM_*.png                # 보조/후보 이미지, 현재 앱에서는 직접 참조하지 않음
+└── .github/workflows/static.yml  # GitHub Pages 배포 워크플로우
 ```
 
-- `index.html`은 `calendar_images/cover_01.png` 와 `calendar_images/c_01.png` ~ `c_12.png`를 **상대경로**로 불러옵니다.
-- 아직 없는 달의 그림은 **샘플 그림(1월 그림 축소본)이 자동 대체**됩니다. 그래서 그림을 다 안 넣어도 앱은 정상 동작합니다. 그림을 채울수록 그 달이 진짜 그림으로 바뀝니다.
-- 지금 `calendar_images/c_01.png`에 업로드해 주신 1월 그림을 예시로 넣어 뒀습니다. 나머지 그림을 같은 규칙의 파일명으로 추가하면 됩니다.
+`index.html`이 실제로 참조하는 이미지는 다음 규칙입니다.
 
-### 그림 준비 팁
-- **세로로 긴 그림**(아이폰 화면용)을 권장합니다. 업로드해 주신 1월 그림 비율(가로:세로 ≈ 1 : 1.78)을 기준으로 맞추면 가장 잘 맞습니다.
-- **위쪽 약 35%에 그림, 아래쪽 약 65%는 연한 배경**으로 두면, 그 아래에 달력/일기 카드가 자연스럽게 얹힙니다.
-- 파일 형식은 `png` 또는 `jpg`. 파일명은 위 규칙을 정확히 지켜주세요(`c_01.png` … 한 자리 수도 `0`을 붙여 두 자리).
+- 표지: `calendar_images/cover_01.png`
+- 월별 배경: `calendar_images/c_01.png` ~ `calendar_images/c_12.png`
+- 이미지 로드 실패 시: `index.html` 안에 들어있는 샘플 이미지(`SAMPLE`)로 자동 대체
 
----
-
-## 2. GitHub Pages로 배포
-
-1. GitHub에 저장소를 만들고 위 폴더 구조 그대로 올립니다.
-   ```bash
-   git init
-   git add index.html calendar_images
-   git commit -m "연재 다이어리"
-   git branch -M main
-   git remote add origin https://github.com/<아이디>/<저장소>.git
-   git push -u origin main
-   ```
-2. 저장소 **Settings → Pages** → *Build and deployment* 의 Source를 **Deploy from a branch**, Branch를 **main / (root)** 로 지정하고 저장.
-3. 잠시 뒤 `https://<아이디>.github.io/<저장소>/` 주소가 생깁니다. 이 주소가 연재가 들어갈 곳입니다.
-
-> 모든 경로가 상대경로라서 프로젝트 하위 경로(`/<저장소>/`)에서도 그대로 동작합니다.
+현재 배경 이미지는 모두 `941 x 1672` PNG입니다. 화면에서는 폭을 맞추고 상단 정렬하며, 달력 카드는 이미지 아래쪽의 여백 위에 반투명 카드로 올라갑니다.
 
 ---
 
-## 3. 아이폰(아이폰 11)에 설치
+## 주요 기능
 
-1. **Safari**로 위 GitHub Pages 주소를 엽니다. (크롬 말고 사파리여야 홈 화면 추가가 깔끔합니다.)
-2. 하단 **공유 버튼** → **홈 화면에 추가** → 추가.
-3. 홈 화면 아이콘으로 열면 주소창 없는 전체화면 앱처럼 실행됩니다.
-
----
-
-## 4. 백업 / 복원 (가장 중요)
-
-> ⚠️ 일기는 **이 폰 안에만** 저장됩니다. iOS는 앱(웹앱 포함)을 한동안 열지 않으면 저장된 데이터를 정리해버릴 수 있습니다. **가끔씩 내보내기로 백업**해 두는 걸 권합니다. (앱이 7일 넘게 백업이 없으면 달력 위에 알림을 띄웁니다.)
-
-- **내보내기 (공유하기)**: 설정 ⚙️ → *내보내기*. iOS **공유 시트**가 떠서 **에어드랍 · 메일 · 메시지 · "파일"에 저장 · iCloud Drive** 등으로 백업 파일(`yeonjae-diary-YYYYMMDD.json`)을 보낼 수 있습니다. 메일로 보낼 땐 이 공유 시트의 "메일"을 고르면 파일이 첨부됩니다.
-  - 공유 기능을 지원하지 않는 환경에서는 자동으로 **파일 다운로드**로 넘어갑니다.
-  - 설정에 *백업 파일 저장*(다운로드) 항목도 따로 있습니다.
-- **불러오기 (합치기)**: 설정 → *불러오기* → 백업 `.json` 파일 선택. 기존 일기를 지우지 않고 **합칩니다**.
-
-### 불러오기(병합) 규칙
-같은 날짜에 대해 해시(내용 지문)를 비교합니다.
-- 내용이 **완전히 같으면** → 건너뜀(중복 방지).
-- 같은 날짜인데 **내용이 다르면** → 어느 쪽도 버리지 않고 **두 내용을 모두 보존**합니다. 구체적으로 글은 `— ✦ —` 구분선으로 이어 붙이고, 스티커는 합치며(합집합), 기분·날씨는 더 최근에 수정된 쪽을 사용합니다.
-- 그 날짜가 한쪽에만 있으면 → 그대로 추가.
-
-> 7번 결정사항을 "데이터를 잃지 않는 합치기"로 해석한 결과입니다. 혹시 "같은 날짜면 새 파일로 덮어쓰기" 쪽을 원하셨다면 `combineEntries()` 부분만 바꾸면 됩니다.
+- 표지 화면: `cover_01.png` 배경, 탭하면 달력으로 진입
+- 2026년 전용 월간 달력
+- 월별 수채화 배경 이미지
+- 2026년 대한민국 공휴일 표시
+- 연재 생일 `10-27` 특별 표시
+- 날짜별 일기 작성
+- 기분 이모지 선택
+- Open-Meteo 기반 날씨 자동 기록
+- 날씨 직접 선택
+- 이모지 스티커 붙이기, 이동, 크기 조절, 회전, 삭제
+- 자동 저장
+- JSON 백업 내보내기/다운로드
+- JSON 백업 불러오기 및 병합
+- 마지막 백업이 오래된 경우 백업 알림 배너
+- 전체 일기 삭제
 
 ---
 
-## 5. 공휴일 수정 방법
+## 데이터 저장
 
-2026년 대한민국 공휴일은 `index.html` 안의 `HOLIDAYS` 객체 한 곳에 모여 있습니다. (`'MM-DD': '이름'` 형식)
+일기는 서버로 전송되지 않고, 사용 중인 브라우저 안에만 저장됩니다.
 
-반영된 2026년 빨간날: 신정, 설날(2/16~18), 삼일절+대체(3/2), **근로자의날(5/1)**, 어린이날, 부처님오신날+대체(5/25), **지방선거(6/3)**, 현충일, **제헌절(7/17, 18년 만에 부활)**, 광복절+대체(8/17), 추석(9/24~26), 개천절+대체(10/5), 한글날, 성탄절. 일요일은 자동으로 빨간색 처리됩니다. 연재 생일(10/27)은 별도로 🎂 표시됩니다.
-
-날짜를 더하거나 빼려면 `HOLIDAYS`에서 한 줄만 고치면 됩니다.
-
----
-
-## 6. (선택) 오프라인 완전 지원
-
-지금도 한 번 연 뒤에는 대체로 오프라인에서 열리지만, 비행기/지하철에서 **확실한 오프라인**을 원하면 서비스워커를 추가하세요. (단일 파일 유지를 원하면 생략해도 됩니다.)
-
-`sw.js`를 `index.html` 옆에 두고:
-```js
-const C='yeonjae-v1';
-const ASSETS=['./','./index.html',
-  './calendar_images/cover_01.png',
-  './calendar_images/c_01.png','./calendar_images/c_02.png','./calendar_images/c_03.png',
-  './calendar_images/c_04.png','./calendar_images/c_05.png','./calendar_images/c_06.png',
-  './calendar_images/c_07.png','./calendar_images/c_08.png','./calendar_images/c_09.png',
-  './calendar_images/c_10.png','./calendar_images/c_11.png','./calendar_images/c_12.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS).catch(()=>{}))));
-self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(u.hostname.includes('open-meteo')) return;            // 날씨는 항상 네트워크
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
-});
-```
-`index.html`의 `init()` 끝에 한 줄 추가:
-```js
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
-```
-
----
-
-## 7. 데이터 구조 (유지보수용)
-
-localStorage 키 `yeonjae-diary:v1` 안에 JSON 한 덩어리로 저장됩니다.
+- 저장소: `localStorage`
+- 키: `yeonjae-diary:v1`
+- 형식: 전체 상태를 하나의 JSON 객체로 저장
 
 ```json
 {
   "schemaVersion": 1,
-  "profile":  { "displayName": "김연재", "birthday": "10-27" },
-  "settings": { "useGeo": false, "lastBackupAt": 1730000000000 },
+  "profile": {
+    "displayName": "김연재",
+    "birthday": "10-27"
+  },
+  "settings": {
+    "useGeo": false,
+    "lastBackupAt": null
+  },
   "entries": {
     "2026-01-01": {
-      "text": "오늘은…",
-      "mood": "😊",
-      "weather": { "i": "🌨️", "l": "눈", "temp": -2, "place": "용인 동천동", "source": "auto" },
-      "decor": [ { "e": "🐴", "x": 50, "y": 45, "sc": 1.2, "r": 15 } ],
       "createdAt": 1730000000000,
-      "updatedAt": 1730000000000
+      "updatedAt": 1730000000000,
+      "text": "오늘은...",
+      "mood": "😊",
+      "weather": {
+        "i": "☀️",
+        "l": "맑음",
+        "temp": 3,
+        "place": "용인 동천동",
+        "source": "auto"
+      },
+      "decor": [
+        { "e": "🐴", "x": 50, "y": 45, "sc": 1, "r": 0 }
+      ]
     }
   }
 }
 ```
 
-- `entries` 키는 `YYYY-MM-DD`. 한 날짜에 한 건.
-- 글·기분·스티커가 하나도 없는 날은 저장되지 않습니다(달력 점 ●은 이 "내용 있는 날"에만 찍힘). 날씨만으론 일기로 치지 않습니다.
-- `decor`의 좌표 `x`,`y`는 일기 페이지 기준 **퍼센트**, `sc`는 크기 배율, `r`는 회전(도).
-- 날씨는 [Open-Meteo](https://open-meteo.com) 무료 API를 브라우저에서 직접 호출합니다(키 불필요). 기본 좌표는 용인 동천동, 설정에서 "현재 위치"로 바꿀 수 있습니다.
+날씨만 기록된 날은 일기로 보지 않습니다. 글, 기분, 스티커가 하나도 없는 날짜는 달력으로 돌아갈 때 저장 데이터에서 제거됩니다.
 
 ---
 
-### 1차 버전에 들어가지 않은 것
-사진 첨부, 비밀번호 잠금은 1차에서 제외했습니다(결정사항 2·5). 사진을 넣게 되면 용량이 커져 localStorage만으론 부족하니, 그때는 IndexedDB로 구조를 바꾸는 걸 권합니다.
+## 백업과 복원
+
+iOS Safari와 홈 화면 웹앱의 localStorage는 기기/브라우저 정책에 따라 정리될 수 있습니다. 일기는 이 폰 안에만 있으므로 **정기적인 내보내기 백업이 중요합니다.**
+
+설정에서 사용할 수 있는 백업 기능은 두 가지입니다.
+
+- **내보내기 (공유하기)**: Web Share API가 가능하면 iOS 공유 시트로 JSON 파일을 보냅니다.
+- **백업 파일 저장**: `yeonjae-diary-YYYYMMDD.json` 파일을 다운로드합니다.
+
+불러오기는 기존 데이터를 지우지 않고 병합합니다.
+
+- 같은 날짜의 내용 해시가 같으면 중복으로 보고 건너뜁니다.
+- 같은 날짜지만 내용이 다르면 둘 다 보존합니다.
+- 글은 `— ✦ —` 구분선으로 이어 붙입니다.
+- 스티커는 합칩니다.
+- 기분과 날씨는 더 최근 `updatedAt` 값을 가진 쪽을 우선합니다.
+
+---
+
+## 날씨
+
+날씨는 브라우저에서 Open-Meteo API를 직접 호출합니다. API 키는 필요 없습니다.
+
+- 기본 위치: 용인 동천동 (`37.322`, `127.097`)
+- 설정에서 `현재 위치로 날씨`를 켜면 Geolocation API를 사용합니다.
+- 위치 권한이 거부되거나 네트워크가 없으면 직접 선택으로 폴백합니다.
+- 직접 선택 가능한 날씨: 맑음, 구름조금, 흐림, 비, 천둥번개, 눈, 안개, 무지개, 바람, 추워요, 더워요, 소나기
+
+---
+
+## 공휴일 관리
+
+2026년 공휴일은 `index.html` 안의 `HOLIDAYS` 객체에서 관리합니다.
+
+```js
+const HOLIDAYS = {
+  '01-01':'신정',
+  '02-16':'설날',
+  ...
+};
+```
+
+일요일은 코드에서 자동으로 빨간색 처리하고, 토요일은 파란색으로 표시합니다. 연재 생일 `10-27`은 공휴일 객체와 별도로 특별 표시합니다.
+
+---
+
+## 배포
+
+현재 저장소는 GitHub Pages로 배포됩니다.
+
+- 배포 URL: https://kijeong.github.io/yjdiary/
+- 기본 브랜치: `main`
+- 배포 방식: `.github/workflows/static.yml`의 GitHub Actions 워크플로우
+- 배포 대상: 저장소 전체 정적 파일
+
+변경 후 배포 절차:
+
+```bash
+git add .
+git commit -m "Update diary app"
+git push
+```
+
+`main`에 push하면 GitHub Actions가 Pages 배포를 실행합니다.
+
+---
+
+## 아이폰에 설치
+
+1. 아이폰 Safari에서 https://kijeong.github.io/yjdiary/ 를 엽니다.
+2. 공유 버튼을 누릅니다.
+3. **홈 화면에 추가**를 선택합니다.
+4. 홈 화면 아이콘으로 실행합니다.
+
+Chrome이 아니라 Safari에서 추가해야 iOS 홈 화면 웹앱 동작이 가장 안정적입니다.
+
+---
+
+## 개발 메모
+
+- 빌드 단계가 없습니다. `index.html`을 수정하면 앱이 수정됩니다.
+- 외부 런타임 의존성은 Google Fonts와 Open-Meteo API뿐입니다.
+- PWA manifest는 `index.html`에서 런타임에 Blob으로 주입합니다.
+- 서비스워커는 현재 없습니다. 완전한 오프라인 캐시가 필요하면 `sw.js`를 별도로 추가해야 합니다.
+- 사진 첨부와 비밀번호 잠금은 1차 범위에서 제외되어 있습니다.
+- 사진 기능을 추가하면 localStorage 용량 한계 때문에 IndexedDB 전환을 검토해야 합니다.

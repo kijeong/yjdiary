@@ -38,3 +38,4 @@
 - 이미지 규칙: `calendar_images/cover_01.png`, `calendar_images/c_01.png` ~ `c_12.png`를 사용한다.
 - 2026년 공휴일은 `index.html` 안의 `HOLIDAYS` 객체에서 관리한다.
 - 1차 범위에서 사진 첨부와 비밀번호 잠금은 제외되어 있다.
+- 커밋 메시지 형식: `[<scope>] <summary>` 첫 줄 뒤에 `- 세부사항` bullet을 여러 줄로 적는다. 나중에 변경사항을 잘 파악할 수 있도록 구체적으로 작성한다.
